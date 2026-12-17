@@ -1,0 +1,33 @@
+services:
+  mongodb:
+    image: mongo:8.0
+    container_name: secure-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  api:
+    build: .
+    image: secure-cloud-api:1.0
+    container_name: secure-cloud-api
+    restart: unless-stopped
+    environment:
+      MONGO_URI: ${MONGO_CONTAINER_URI:?Missing database URI}
+      MONGO_DB: cloud_security
+      JWT_SECRET: ${JWT_SECRET:?Missing JWT secret}
+    ports:
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      - mongodb
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  mongo_data:
